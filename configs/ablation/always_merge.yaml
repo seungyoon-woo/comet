@@ -1,0 +1,9 @@
+# Merge policy: Always-Merge. Merge every new expert into the most similar one.
+moe:
+  expert_allocation:
+    contextual_bandit:
+      merge_threshold: -99.0
+    merge_bandit:
+      similarity_threshold: 0.0
+      safety:
+        enabled: false

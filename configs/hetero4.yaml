@@ -1,0 +1,3 @@
+# Heterogeneous 4-task sequence: medical imaging, histopathology and microscopy.
+continual_learning:
+  datasets: ["COVID19", "KatherTexture", "NCT100K", "SEM"]

@@ -1,0 +1,16 @@
+# Tested with Python 3.10 and the versions below.
+torch==2.7.0
+torchvision==0.22.0
+open_clip_torch==2.32.0
+transformers==4.52.3
+numpy==1.26.4
+scipy==1.15.3
+scikit-learn==1.6.1
+pandas==2.2.3
+pillow
+pyyaml
+matplotlib
+seaborn
+tensorboard
+ftfy
+regex

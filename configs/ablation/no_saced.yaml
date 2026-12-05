@@ -1,0 +1,3 @@
+# Ablation: Student-Aware Cross-Expert Distillation (SACED) off, TAD on.
+knowledge_distillation:
+  use_sacred_distillation: false

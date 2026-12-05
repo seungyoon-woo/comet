@@ -1,0 +1,9 @@
+# Merge policy: Always-Expand. Never merge; one expert per task.
+moe:
+  expert_allocation:
+    contextual_bandit:
+      merge_threshold: 99.0
+    merge_bandit:
+      similarity_threshold: 0.40
+      safety:
+        enabled: true

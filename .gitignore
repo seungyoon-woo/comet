@@ -218,3 +218,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# COMET: datasets, checkpoints and run outputs
+/data
+/experiments
+/logs
+/runs
+*.pt

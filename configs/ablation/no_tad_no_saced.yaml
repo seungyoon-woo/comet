@@ -1,0 +1,10 @@
+# Ablation: both distillation losses off (task loss only).
+knowledge_distillation:
+  use_sacred_distillation: false
+  affinity_distillation:
+    image:
+      enabled: false
+    text:
+      enabled: false
+    cross_modal:
+      enabled: false

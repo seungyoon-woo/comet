@@ -1,0 +1,539 @@
+# Experiment Configuration
+experiment:
+  name: "comet"
+  save_dir: "./experiments"
+  log_dir: "./logs"
+
+# Dataset Configuration
+dataset:
+  root_dir: "./data"
+  image_size: 224
+  few_shot: -1
+  few_shot_seed: 35
+  use_official_test_split: true
+  sampling: {}
+
+# Teacher Model Configuration
+teacher:
+  model_name: "ViT-B-16"
+  pretrained: "openai"
+  freeze_parameters: true
+  use_dual_teachers: false
+  cache_dir: null
+
+# Student Model Configuration
+student:
+  # model_name: "wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M"
+  model_name: "wkcn/TinyCLIP-ViT-39M-16-Text-19M-YFCC15M"
+  # model_name: "wkcn/TinyCLIP-ViT-61M-32-Text-29M-LAION400M"
+  freeze_backbone: false
+
+# Task Handler Configuration
+task_handler:
+  enabled: true
+  temperature: 100.0
+  prompt_template: "a photo of a {}."
+  auto_register_tasks: true
+  use_task_identity: false
+  dataset_templates:
+    EuroSAT: "a photo of a {} satellite location."
+    MNIST: 'a photo of a number: "{}".'
+
+moe:
+  ensemble_method: "logit"
+  normalize_logits: true
+  use_sparse_training: true
+  use_sparse_inference: true
+  max_active_experts: 0
+  top_k_training: 1
+  top_k_inference: 2
+  top_k_inference_id: 1
+  top_k_inference_ood: 2
+  combiner_temperature: 1.0
+  entropy_regularization_weight: 0.01
+  load_balancing_weight: 0.01
+  use_autoencoder_gating: true
+
+  # Autoencoder Gating Network Configuration
+  gating:
+    type: "autoencoder"
+    temperature: 1.0
+    sharpness_gamma: 2.5
+    reconstruction_threshold: 0.0
+    confidence_threshold: 0.0
+    ood_llr_threshold: 0.1
+    ood_separation_bonus: 5.0
+    ood_group_bonus_factor: 0.5
+    ood_temperature_multiplier: 10.0
+    use_llr_primary_detection: true
+    llr_negative_threshold: -5.0
+    llr_positive_threshold: 3.0
+    uniform_fallback_margin: 0.0
+    # When true, OOD-flagged inputs use the frozen zero-shot backbone prediction
+    # (no expert adapter) instead of the uniform-over-experts average.
+    ood_zeroshot_fallback: false
+
+    use_adaptive_severity: true
+    adaptive_severity_method: "sigmoid"
+    adaptive_severity_sharpness: 3.0
+
+    use_multistage_routing: true
+    ood_tier2_threshold: 0.4
+    ood_tier3_threshold: 0.85
+    ood_uniform_blend_start: 0.75
+
+    use_sharp_id_routing: false
+    sharp_id_threshold: 1.6
+    sharp_id_temperature_divisor: 2.0
+    grouped_ae_aggregation: "average"
+    grouped_ae_softmax_temperature: 5.0
+    grouped_ae_softmax_ood_factor: 0.5
+    apply_confidence_threshold_eval: false
+    confidence_threshold_eval: 0.0
+    diagnostics: false
+    diagnostics_config:
+      only_task_ids: null
+      force_log_first_n_calls: 4
+      log_in_train: false
+      log_alignment: true
+      log_batch_router: true
+      save_to_file: true
+      file_name: routing_diagnostics.jsonl
+      min_num_experts_to_log: 2
+      save_every_n_calls: 1
+      save_every_n_calls_by_event:
+        batch_router: 1
+        sparse_topk_selection: 1
+        gating_root_cause: 1
+      log_batch_router_applied_true: false
+      log_batch_router_applied_false: true
+      log_sparse_topk_selection: true
+      log_sparse_topk_single_expert: false
+      log_sparse_topk_multi_expert: true
+      log_sparse_topk_when_ood: true
+      log_sparse_topk_when_topk_gt1: true
+      log_gating_root_cause_only_when_ood: true
+      log_root_cause: true
+      root_cause_top_k: 5
+    task_id_boost: 2.0
+    task_id_prior_k_train: 2.0
+    task_id_prior_k_eval: 2.0
+    task_id_prior_enable_eval: false
+    report_prior_eval_both: false
+    batch_router:
+      enabled: true
+      mode: majority_vote
+      consensus_threshold: 0.8
+      min_batch_size: 128
+      apply_when_ood: false
+      log: true
+    uncertainty_topk:
+      enabled: true
+      apply_when_ood: true
+      margin_threshold: 0.2
+      entropy_threshold: 1.50
+      uncertain_fraction_threshold: 0.2
+      increase_to: 2
+      max_top_k: 3
+      eps: 1.0e-12
+      log: true
+    severity_topk_calibration:
+      enabled: true
+      train_severity_threshold: 0.35
+      eval_severity_threshold: 0.25
+      coactivation_severity_threshold: 0.25
+      min_top_k: 2
+      log: true
+    background_stats:
+      method: "robust"
+      clip_top_percent: 0.02
+      ema_alpha: 0.1
+      update_ema: true
+      freeze_during_eval: true
+      force_update: true
+      assign_global_to_all: false
+    llr_calibration:
+      foreground_sigma_min: 1.0e-6
+      foreground_shrinkage_alpha: 0.2
+      background_mode: per_expert
+
+    # Separation usage controls
+    separation_in_llr:
+      enabled: true
+      eta: 2.5
+      apply_in_id: false
+      apply_in_ood: true
+    ood_separation_bonus_enabled: false
+    ood_separation_power: 0.5
+
+    context_background:
+      enabled: true
+      alpha: 0.5
+      sigma_min: 1.0e-6
+      separation_clamp_min: 0.2
+      separation_clamp_max: 5.0
+
+    autoencoder:
+      enabled: true
+      use_feature_based: true
+      use_disjoint_training: true
+      use_pretrained_feature_extractor: true
+      autoencoder_iterations: 1000
+      learning_rate: 0.01
+      feature_extractor: "teacher"
+      feature_dim: 512
+      latent_dim: 256
+      use_prototype_energy: false
+      prototype_energy_beta: 0.01
+
+  expert_allocation:
+    method: "contextual_bandit"
+
+    # Contextual Bandit configuration (rescaled for paper-friendly threshold range [0.5, 1.0])
+    contextual_bandit:
+      accuracy: 0.4
+      forgetting: 0.2
+      # 0.6 keeps the bandit score inside the documented [0.5, 1.0] band so
+      # merge_threshold is actually live; at 1.5 the score was ~[1.14, 1.79]
+      # (>= every swept threshold -> always-merge, threshold sweep inert).
+      expert_similarity: 0.6
+      complexity_penalty: 0.1
+      task_count_penalty: 0.0
+      task_count_target: 8
+      merge_threshold: 0.65
+      exploration_bonus: 0.0
+
+    # Post-training merge bandit configuration
+    merge_bandit:
+      hidden_dims: [16, 8]
+      learning_rate: 0.0001
+      epsilon: 0.0
+      similarity_threshold: 0.40
+      protect_expert_ids: []  # expert IDs never eligible as merge candidates (preserve as backbone proxy)
+      pre_gate:
+        top_k: 3
+      similarity:
+        max_batches: 10
+        use_gating_corr: true
+        gating_corr_warmup_tasks: 0
+        weights:
+          cross_perf: 1.0
+          centroid_sim: 1.0
+          gating_corr: 0.0
+      merge_requires_bandit: true
+      mode: "bandit"
+      dev_max_batches: 3
+      capacity_target: 7
+      safety:
+        enabled: true
+        # mode: post_merge_eval | post_merge_full_moe | proxy
+        #   post_merge_eval   -> expert-only post-merge accuracy (zero_shot_classify, no router; fast, default)
+        #   post_merge_full_moe -> FULL routed forward (autoencoder gating + OOD + top-k routing);
+        #                          faithful to deployment but costly per candidate. Aliases: full_moe, routed.
+        #   proxy             -> cross-coverage-gap proxy (cheapest)
+        mode: post_merge_eval
+        # Only used by post_merge_full_moe: recompute autoencoder background statistics after
+        # each hypothetical merge so OOD routing reflects the merged AE — matches the real merge
+        # path (_execute_allocation_decision). Faithful but costly per candidate; set false to
+        # reuse pre-merge stats. bg_stats_max_batches caps the recompute (defaults to eval_max_batches).
+        recompute_background_stats: true
+        bg_stats_max_batches: 20
+        protect: both
+        max_source_drop_pp: 6.0
+        max_target_drop_pp: 6.0
+        eval_max_batches: 20
+        confirm_eval_max_batches: 50
+        confirm_margin_pp: 3.0
+        confirm_on_merge: true
+      logging:
+        enabled: true
+        filename: merge_bandit_events.jsonl
+        log_context_vectors: true
+        log_candidates: true
+        log_bandit_weights: true
+        log_nearswap_stats: true
+        log_similarity_components: true
+        log_config_snapshot: true
+        log_candidate_bandit_scores: true
+        candidate_bandit_scores_top_k: 5
+        log_bandit_score_terms: true
+        log_bandit_updates: true
+      features:
+        use_similarity: true
+        use_overlap: true
+        use_angle: true
+        use_mixed_logits: true
+        use_cross_coverage_gap: true
+      merge_strategy: "nearswap"
+      merge_weight_alpha: 0.65
+      model_stock:
+        eps: 1.0e-12
+        angle_threshold_deg: 55.0
+        ratio_summary: "mean"
+        merge_once_per_task: true
+      nearswap:
+        t: 0.03
+        eps: 1.0e-12
+        per_tensor_scale: true
+        alpha: 1.5
+        include_text: true
+        text_t_multiplier: 0.1
+        include_logit_scales: "source"
+        max_weight: 1.0
+        log_stats: true
+        use_layer_buckets: false
+        early_ratio: 0.4
+        late_ratio: 0.7
+        bucket_multipliers:
+          early: 0.5
+          mid: 0.75
+          late: 1.0
+        projection_multipliers:
+          visual_projection: 1.0
+          text_projection: 0.4
+        t_decay_with_merge_count: true
+        t_decay_exponent: 0.4
+
+# Knowledge Distillation Configuration
+knowledge_distillation:
+  enabled: true
+  temperature: 2.0
+  frozen_distillation: "reference"
+  unfrozen_distillation: "reference"
+  ogd_hook: "reference"
+  use_base_distillation: false
+  use_kl_div: true
+  use_relational_distillation: false
+  use_vision_attention_transfer: false
+  use_text_attention_transfer: false
+  use_feature_distillation: false
+  use_reference_distillation: true
+  use_regularization_distillation: false
+  use_orthogonal_gradient_distillation: false
+  vision_layer_indices: [0, 1, 2, 3, 4, 5]
+  text_layer_indices: [0, 1, 2, 3, 4, 5]
+  use_last_layer_attention_matching: false
+  reference:
+    image_data_dir: "./data/cc_data/val"
+    text_csv_path: "./data/cc_output.csv"
+    text_column: "title"
+    max_images: 100000
+    max_texts: 100000
+    max_classes: null
+    imagenet_mode: false
+  attention_temperature: 2.0
+  base_distillation_weight: 0.0
+  relational_distillation_weight: 0.0
+  affinity_distillation:
+    image:
+      enabled: true
+      temperature: 0.1
+      weight: 5.0
+    text:
+      enabled: true
+      temperature: 0.1
+      weight: 2.0
+    cross_modal:
+      enabled: true
+      temperature: 0.5
+      weight: 0.1
+      logit_scale_mode: "symmetric"
+      progressive_warmup:
+        enabled: false
+        start_iteration: 0
+        warmup_iterations: 500
+        initial_temperature: 2.0
+        final_temperature: 0.5
+        schedule_type: cosine
+  vision_attention_transfer_weight: 0.0
+  text_attention_transfer_weight: 0.0
+  feature_distillation_weight: 0.0
+  feature_normalization_type: "l2"
+  reference_distillation_weight: 1.0
+  orthogonal_projection:
+    k: 256
+    regularization: 0.0
+    use_precomputed: true
+    use_eigenvalue_weighting: true
+    projection_loss_type: "cosine"
+    image:
+      enabled: false
+      weight: 10.0
+    text:
+      enabled: false
+      weight: 10.0
+    cross_modal:
+      enabled: false
+      weight: 10.0
+      regularization: 0.0
+      alignment_ratio: 1.0
+  precomputed_image_pca_file: "pca/pca-image_{}.pt"
+  precomputed_text_pca_file: "pca/pca-text_{}.pt"
+  precomputed_pca_file: "pca/pca_{}.pt"
+  precomputed_cross_modal_pca_file: "pca/pca-cross-modal_{}.pt"
+  regularization_distillation_weight: 0.001
+  regularization_apply_to_image: true
+  regularization_apply_to_text: false
+  regularization_eps: 1e-5
+  regularization_center_features: true
+  orthogonal_gradient_num_components: 512
+  orthogonal_gradient_max_samples: 8192
+  orthogonal_gradient_singular_value_threshold: 1e-2
+  orthogonal_gradient_target_variance: 0.999
+  use_ctc_loss: false
+  ctc_weight: 1.0
+  ctc_lambda: 0.1
+  ctc_temperature: 0.07
+  progressive_distillation:
+    enabled: false
+    start_iteration: 0
+    warmup_iterations: 500
+    max_lambda: 1.5
+    use_smoothstep: true
+  progressive_temperature:
+    enabled: false
+    initial_temperature: 2.0
+    final_temperature: 6.0
+    warmup_iterations: 1000
+    schedule_type: "cosine"
+  use_sacred_distillation: true
+  sacred_weight: 30000.0
+  sacred_temperature: 0.5
+  sacred_similarity_metric: "cosine"
+  sacred_attention_head_reduction: "mean"
+  sacred_use_cross_modal_similarity: false
+  sacred_target_space: "attention"
+  sacred_attention_objective: "teacher_anchor_reference"
+  sacred_max_references: 3
+  sacred_selection_threshold: 0.0
+  sacred_selection_mode: "co_activation_only"
+  sacred_coactivation_enabled: true
+  sacred_reference_refresh_interval: 200
+  sacred_start_task: 0
+  sacred_training_only_empty_mask_soft_fallback: false
+  log_sacred_grad_norm: false
+  sacred_grad_norm_log_interval: 200
+  sacred_gradient_conflict_gate:
+    enabled: false
+    threshold: 0.0
+    log_interval: 50
+
+# Training Configuration
+training:
+  training_type: "iteration"
+  total_iterations: 1000
+  total_epochs: 1
+  epochs_by_dataset:
+    aircraft: 60
+    caltech101: 20
+    dtd: 30
+    eurosat: 20
+    flowers102: 40
+    food: 10
+    mnist: 20
+    oxfordpet: 10
+    stanfordcars: 20
+    sun397: 2
+
+  batch_size: 64
+  learning_rate: 0.00001
+  learning_rate_by_dataset:
+  weight_decay: 0.0005
+  optimizer: "adamw"
+  label_smoothing: 0.2
+  grad_clip: 1.0
+  log_every_n_iterations: 50
+  eval_every_n_iterations: 500
+  expert_loss_weight: 1.0
+  future_task_eval_cycle: 1000
+
+  # Mixed Precision Training
+  use_mixed_precision: true
+  mixed_precision_dtype: "bfloat16"
+
+  # Scheduler Configuration
+  scheduler:
+    type: "cosine_annealing_with_warmup"
+    T_max: 1000
+    eta_min: 0.000005
+    eta_min_by_dataset: {}
+    use_warmup: false
+    warmup_iterations: 100
+    warmup_start_factor: 0.1
+
+  adaptive_learning_rate:
+    enabled: false
+    factor: 0.1
+    patience: 5
+    min_lr: 0.00001
+    threshold: 0.0001
+    verbose: true
+
+# Continual Learning Configuration
+continual_learning:
+  datasets:
+    # - "COVID19"
+    # - "KatherTexture"
+    # - "NCT100K"
+    # - "SEM"
+    - "Aircraft"
+    - "Caltech101"
+    - "DTD"
+    - "EuroSAT"
+    - "Flowers102"
+    - "Food"
+    - "MNIST"
+    - "OxfordPet"
+    - "StanfordCars"
+    - "SUN397"
+  eval_after_each_task: true
+  eval_on_all_tasks: true
+  enable_future_task_eval: true
+
+# Evaluation Configuration
+evaluation:
+  batch_size: 512
+  num_workers: 8
+  verbose: true
+  include_class_accuracy: true
+  compute_expert_specialization: false
+  compute_confusion_matrix: false
+  # De-confounded forward transfer: when true, also compute a frozen-backbone
+  # zero-shot baseline per future task (one extra forward/batch) to report
+  # transfer_delta_over_zs. Fixed-label-space accuracy is always reported.
+  transfer_zs_baseline: false
+  ci_mode: true
+  ci_deduplicate: false
+  ci_group_bias:
+    enabled: true
+    alpha: 5.0
+    tau: 0.2
+    beta_id: 2.0
+    beta_ood: 0.2
+    use_router_mix: false
+    lambda_router: 0.2
+    diagnostics: false
+
+# Hardware Configuration
+hardware:
+  device: "auto"
+  num_workers: 8
+  pin_memory: true
+
+# Memory Management Configuration
+memory_management:
+  enable_memory_management: true
+  max_concurrent_experts: 4
+  memory_threshold_gb: 0.5
+  memory_cleanup_frequency: 100
+  aggressive_memory_cleanup: true
+  enable_expert_cpu_offload: true
+  gc_collect_frequency: 200
+  enable_logging: true
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  tensorboard:
+    enabled: true
+  save_logs: true

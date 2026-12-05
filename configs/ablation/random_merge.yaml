@@ -1,0 +1,16 @@
+# Merge policy: Random. Merge with probability 0.5 at each task boundary.
+moe:
+  expert_allocation:
+    contextual_bandit:
+      accuracy: 0.5
+      forgetting: 0.5
+      expert_similarity: 1.0
+      complexity_penalty: 0.2
+      task_count_penalty: 0.0
+      merge_threshold: 0.20
+      exploration_bonus: 0.0
+    merge_bandit:
+      mode: "random"
+      similarity_threshold: 0.40
+      safety:
+        enabled: false

@@ -1,0 +1,9 @@
+# Ablation: Tri-Affinity Distillation (TAD) off, SACED on.
+knowledge_distillation:
+  affinity_distillation:
+    image:
+      enabled: false
+    text:
+      enabled: false
+    cross_modal:
+      enabled: false

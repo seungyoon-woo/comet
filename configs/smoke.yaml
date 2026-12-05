@@ -1,0 +1,15 @@
+# Quick installation check: two tasks, 40 iterations each. Not for reporting results.
+experiment:
+  name: "comet-smoke"
+continual_learning:
+  datasets: ["Caltech101", "DTD"]
+training:
+  total_iterations: 40
+  eval_every_n_iterations: 1000
+moe:
+  gating:
+    autoencoder:
+      autoencoder_iterations: 40
+logging:
+  tensorboard:
+    enabled: false
